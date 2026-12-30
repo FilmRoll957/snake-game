@@ -2,681 +2,554 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>贪吃蛇 | 打开网页就能玩</title>
-<meta name="description" content="经典贪吃蛇小游戏，打开网页就能玩，手机电脑都行，不用下载不用注册，最高分存在自己浏览器里。">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>贪吃羊 | 打开网页就能玩</title>
+<meta name="description" content="全屏贪吃羊小游戏，摇杆转向、按住加速，吃草变长，和电脑小羊抢排行榜。2027羊年应景小游戏。打开网页就能玩，不用下载不用注册。">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0}
-  body{
-    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
-    background:linear-gradient(160deg,#ffd9e8 0%,#ffe3c2 45%,#fff3d6 100%);
-    min-height:100vh;color:#4a2c2a;padding:16px 12px 32px;
-  }
-  .wrap{max-width:560px;margin:0 auto}
-  h1{font-size:26px;margin:6px 0 4px;text-align:center;letter-spacing:1px}
-  .sub{text-align:center;color:#8a5a52;font-size:14px;margin:0 0 16px}
-  .tabs{display:none}
-  .tab{
-    flex:1;border:none;cursor:pointer;padding:14px 6px;border-radius:16px;
-    font-size:18px;font-weight:700;background:rgba(255,255,255,.65);color:#8a5a52;
-    box-shadow:0 2px 8px rgba(200,110,80,.15);transition:all .15s;
-  }
-  .tab.active{background:linear-gradient(135deg,#ff7e9d,#ff9a5a);color:#fff;box-shadow:0 6px 16px rgba(255,120,110,.4)}
-  .card{background:#fff;border-radius:20px;padding:16px;box-shadow:0 8px 24px rgba(200,110,80,.18)}
-  .panel{display:none}
-  .panel.active{display:block}
-  .stats{display:flex;gap:8px;margin-bottom:12px}
-  .stat{flex:1;background:#fff4ec;border-radius:12px;text-align:center;padding:8px 2px}
-  .stat .label{font-size:12px;color:#b07a6d}
-  .stat .value{font-size:20px;font-weight:800;color:#e85d75;line-height:1.2}
-  .board-box{position:relative;margin:0 auto}
-  canvas{display:block;border-radius:14px;touch-action:none}
-  #snakeCanvas{width:100%;aspect-ratio:1/1;background:#fffaf2;border:2px solid #ffd9c2}
-  .overlay{
-    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    background:rgba(255,248,240,.86);border-radius:14px;text-align:center;padding:16px;z-index:2;
-  }
-  .overlay.hidden{display:none}
-  .overlay .big{font-size:24px;font-weight:800;margin-bottom:6px}
-  .overlay .small{font-size:14px;color:#8a5a52;margin-bottom:14px;line-height:1.6}
-  .btn{
-    border:none;cursor:pointer;border-radius:999px;padding:12px 26px;font-size:16px;font-weight:700;
-    background:linear-gradient(135deg,#ff7e9d,#ff9a5a);color:#fff;box-shadow:0 4px 12px rgba(255,120,110,.35);
-  }
-  .btn:active{transform:scale(.97)}
-  .btn.ghost{background:#fff0e6;color:#c95f4a;box-shadow:none;border:2px solid #ffd9c2}
-  .row{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
-  .speed{display:flex;gap:8px;justify-content:center;margin-top:12px;align-items:center;font-size:14px;color:#8a5a52}
-  .speed button{
-    border:2px solid #ffd9c2;background:#fff;color:#c95f4a;border-radius:999px;
-    padding:6px 16px;font-size:14px;font-weight:700;cursor:pointer;
-  }
-  .speed button.active{background:#ff9a5a;border-color:#ff9a5a;color:#fff}
-  .dpad{display:grid;grid-template-columns:64px 64px 64px;grid-template-rows:56px 56px;gap:8px;justify-content:center;margin-top:16px}
-  .dpad button,.tcontrols button{
-    border:none;border-radius:14px;background:#fff0e6;color:#c95f4a;font-size:22px;font-weight:800;
-    cursor:pointer;box-shadow:0 3px 0 #f3c9ae;touch-action:none;user-select:none;-webkit-user-select:none;
-  }
-  .dpad button:active,.tcontrols button:active{background:#ffd9c2;transform:translateY(2px);box-shadow:none}
-  .dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}
-  .hint{text-align:center;color:#b07a6d;font-size:13px;margin-top:14px;line-height:1.7}
-  /* tetris */
-  .tetris-flex{display:flex;gap:12px;justify-content:center;align-items:flex-start}
-  #tetrisCanvas{width:min(62vw,300px);aspect-ratio:1/2;background:#fffaf2;border:2px solid #ffd9c2}
-  .side{width:104px;display:flex;flex-direction:column;gap:8px}
-  .side .stat{padding:6px 2px}
-  .side .stat .value{font-size:17px}
-  #nextCanvas{width:100%;aspect-ratio:1/1;background:#fff4ec;border-radius:12px}
-  .side .next-label{font-size:12px;color:#b07a6d;text-align:center;margin-bottom:-4px}
-  .tcontrols{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
-  .tcontrols button{height:56px;font-size:20px}
-  .tcontrols .cap{display:block;font-size:11px;font-weight:600;color:#b07a6d;margin-top:1px}
-  .foot{text-align:center;color:#b07a6d;font-size:12px;margin-top:18px;line-height:1.8}
+  html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff1e4;color:#5b3a3a}
+  #game{position:fixed;inset:0;display:block;touch-action:none}
+  .hud{position:fixed;z-index:5;pointer-events:none}
+  #board{top:10px;left:10px;background:rgba(255,250,238,.92);color:#6B3F2A;border:2px solid #FFD6A5;border-radius:16px;padding:8px 12px;font-size:13px;line-height:1.55;min-width:168px;box-shadow:0 6px 18px rgba(230,140,110,.25)}
+  #board .best{color:#e88ca0;font-size:12px;margin-bottom:4px}
+  #board .best b{color:#ff8a5c;float:right}
+  #board table{border-collapse:collapse;width:100%}
+  #board td{padding:0 2px;white-space:nowrap}
+  #board td.score{text-align:right;font-variant-numeric:tabular-nums}
+  #board tr.me{color:#e85d75;font-weight:700}
+  #stats{top:10px;left:50%;transform:translateX(-50%);text-align:center;font-size:16px;font-weight:800;color:#6B3F2A;background:rgba(255,250,238,.92);border:2px solid #FFD6A5;border-radius:999px;padding:6px 20px;white-space:nowrap;box-shadow:0 6px 18px rgba(230,140,110,.25)}
+  #stats .sub{font-size:12px;color:#e88ca0}
+  #minimap{top:10px;right:10px;width:92px;height:92px;border-radius:50%;background:rgba(255,250,238,.9);border:2px solid #FFD6A5;box-shadow:0 6px 18px rgba(230,140,110,.25)}
+  #pauseBtn{top:112px;right:10px;width:44px;height:44px;border:2px solid #ffd9c9;border-radius:50%;cursor:pointer;background:rgba(255,255,255,.9);color:#e85d75;font-size:15px;pointer-events:auto;box-shadow:0 6px 18px rgba(230,140,110,.25)}
+  #joystick{position:fixed;left:26px;bottom:34px;width:128px;height:128px;border-radius:50%;z-index:6;background:rgba(255,158,181,.45);border:2px solid rgba(255,255,255,.8);touch-action:none;user-select:none;-webkit-user-select:none}
+  #knob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#ff7e9d,#ff9a5a);box-shadow:0 4px 14px rgba(255,120,110,.5);transform:translate(-50%,-50%);pointer-events:none}
+  #joyLabel{position:fixed;left:26px;bottom:8px;width:128px;text-align:center;z-index:6;font-size:13px;font-weight:700;color:#c94f6d;pointer-events:none}
+  #boost{position:fixed;right:26px;bottom:34px;width:104px;height:104px;border-radius:50%;z-index:6;border:none;cursor:pointer;background:linear-gradient(135deg,#ffb35c,#ff7e5c);border:2px solid rgba(255,255,255,.85);color:#fff;font-size:44px;box-shadow:0 8px 22px rgba(255,140,80,.45);touch-action:none;user-select:none;-webkit-user-select:none}
+  #boost.active{background:linear-gradient(135deg,#ff7e9d,#ff5c7a);transform:scale(.94)}
+  #boostLabel{position:fixed;right:26px;bottom:8px;width:104px;text-align:center;z-index:6;font-size:13px;font-weight:700;color:#c94f6d;pointer-events:none}
+  #overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(255,243,230,.55);padding:16px}
+  #overlay.hidden{display:none}
+  .card{background:rgba(255,255,255,.94);border-radius:22px;padding:26px 30px;text-align:center;max-width:420px;width:100%;box-shadow:0 12px 36px rgba(200,110,80,.25)}
+  .card h1{margin:0 0 8px;font-size:34px;color:#e85d75;letter-spacing:2px}
+  .card p{margin:6px 0;color:#8a5a52;font-size:15px;line-height:1.7}
+  .card .rules{text-align:left;display:inline-block;margin:10px auto 4px}
+  .card .rules b{color:#e85d04}
+  .big-btn{border:none;cursor:pointer;border-radius:999px;padding:14px 44px;font-size:19px;font-weight:800;background:linear-gradient(135deg,#ff7e9d,#ff9a5a);color:#fff;margin-top:16px;box-shadow:0 6px 18px rgba(255,120,110,.4)}
+  .big-btn:active{transform:scale(.97)}
   #test-result{display:none}
-  /* 一屏布局：棋盘按窗口高度自动缩小，操作按钮和画面同屏，不用滚动 */
-  #panel-snake .board-box{width:min(480px,100%,max(240px,calc(100vh - 400px)));width:min(480px,100%,max(240px,calc(100dvh - 400px)))}
-  #tetrisCanvas{height:min(580px,max(320px,calc(100vh - 370px)));height:min(580px,max(320px,calc(100dvh - 370px)));width:auto;max-width:62vw}
-  @media (max-height:1150px){
-    body{padding:10px 12px 14px}
-    h1{font-size:21px;margin:2px 0 2px}
-    .sub{display:none}
-    .tabs{margin-bottom:10px}
-    .tab{padding:10px 6px;font-size:16px}
-    .card{padding:12px}
-    .stats{margin-bottom:10px}
-    .stat{padding:5px 2px}
-    .stat .value{font-size:17px}
-    .speed{margin-top:9px}
-    .dpad{grid-template-columns:60px 60px 60px;grid-template-rows:48px 48px;gap:7px;margin-top:10px}
-    .tcontrols{margin-top:10px}
-    .tcontrols button{height:50px}
-    .row{margin-top:10px}
-    .btn{padding:10px 22px}
-    .hint,.foot{display:none}
+  @media (max-width:640px){
+    #board{min-width:118px;font-size:11px;padding:6px 8px}
+    #stats{font-size:13px;top:8px}
+    #minimap{width:64px;height:64px}
+    #pauseBtn{top:82px;width:38px;height:38px}
+    #joystick{width:112px;height:112px;left:18px;bottom:38px}
+    #joyLabel{left:18px;width:112px}
+    #boost{width:92px;height:92px;right:18px;bottom:38px;font-size:38px}
+    #boostLabel{right:18px;width:92px}
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>贪吃蛇</h1>
-  <p class="sub">经典小游戏，打开就能玩，不用下载，不用注册</p>
-
-  <div class="tabs">
-    <button class="tab active" id="tab-snake">🐍 贪吃蛇</button>
-    <button class="tab" id="tab-tetris">🧱 俄罗斯方块</button>
+<canvas id="game"></canvas>
+<div class="hud" id="board"></div>
+<div class="hud" id="stats"></div>
+<canvas class="hud" id="minimap" width="104" height="104"></canvas>
+<button class="hud" id="pauseBtn" aria-label="暂停">❚❚</button>
+<div id="joystick"><div id="knob"></div></div>
+<div id="joyLabel">摇杆转向</div>
+<button id="boost" aria-label="加速">⚡</button>
+<div id="boostLabel">按住加速</div>
+<div id="overlay">
+  <div class="card">
+    <h1 id="ovTitle">🐑 贪吃羊</h1>
+    <p id="ovText">2027 羊年 · 吃草变长<br>🐑🐑🐑🐑<br>绕开别的小羊，冲到排行榜第一。</p>
+    <p class="rules">
+      <b>左下摇杆</b> 拖动转向，电脑上鼠标移动也能转向<br>
+      <b>右下⚡</b> 按住加速，电脑上按住鼠标左键或空格<br>
+      <b>小心</b> 头撞到别的小羊身上就结束，让别的小羊撞你算击杀
+    </p>
+    <br><button class="big-btn" id="startBtn">开始游戏</button>
+    <p id="ovBest" style="font-size:13px"></p>
   </div>
-
-  <!-- 贪吃蛇 -->
-  <section class="card panel active" id="panel-snake">
-    <div class="stats">
-      <div class="stat"><div class="label">分数</div><div class="value" id="snakeScore">0</div></div>
-      <div class="stat"><div class="label">最高分</div><div class="value" id="snakeBest">0</div></div>
-      <div class="stat"><div class="label">长度</div><div class="value" id="snakeLen">3</div></div>
-    </div>
-    <div class="board-box">
-      <canvas id="snakeCanvas" width="400" height="400"></canvas>
-      <div class="overlay" id="snakeOverlay">
-        <div class="big" id="snakeOverlayTitle">贪吃蛇</div>
-        <div class="small" id="snakeOverlayText">吃掉红苹果变长，别撞墙，也别咬到自己。<br>手机滑动屏幕或点方向键，电脑用方向键或 WASD。</div>
-        <button class="btn" id="snakeStartBtn">开始游戏</button>
-      </div>
-    </div>
-    <div class="speed">
-      <span>速度</span>
-      <button data-speed="200">慢</button>
-      <button data-speed="150" class="active">中</button>
-      <button data-speed="105">快</button>
-    </div>
-    <div class="dpad">
-      <button class="up" data-dir="up" aria-label="上">↑</button>
-      <button class="left" data-dir="left" aria-label="左">←</button>
-      <button class="down" data-dir="down" aria-label="下">↓</button>
-      <button class="right" data-dir="right" aria-label="右">→</button>
-    </div>
-    <div class="row">
-      <button class="btn ghost" id="snakePauseBtn">暂停</button>
-      <button class="btn ghost" id="snakeRestartBtn">重新开始</button>
-    </div>
-    <p class="hint">吃一个苹果 10 分，吃得越多跑得越快。最高分存在你自己浏览器里，关掉页面下次还在。</p>
-  </section>
-
-  <!-- 俄罗斯方块 -->
-  <section class="card panel" id="panel-tetris">
-    <div class="tetris-flex">
-      <div class="board-box">
-        <canvas id="tetrisCanvas" width="300" height="600"></canvas>
-        <div class="overlay" id="tetrisOverlay">
-          <div class="big" id="tetrisOverlayTitle">俄罗斯方块</div>
-          <div class="small" id="tetrisOverlayText">方块落下来，凑满一行就消除。<br>手机点下方按钮，电脑用方向键，空格直接落到底。</div>
-          <button class="btn" id="tetrisStartBtn">开始游戏</button>
-        </div>
-      </div>
-      <div class="side">
-        <div class="next-label">下一个</div>
-        <canvas id="nextCanvas" width="104" height="104"></canvas>
-        <div class="stat"><div class="label">分数</div><div class="value" id="tetrisScore">0</div></div>
-        <div class="stat"><div class="label">最高分</div><div class="value" id="tetrisBest">0</div></div>
-        <div class="stat"><div class="label">消除行</div><div class="value" id="tetrisLines">0</div></div>
-        <div class="stat"><div class="label">等级</div><div class="value" id="tetrisLevel">1</div></div>
-      </div>
-    </div>
-    <div class="tcontrols">
-      <button id="tLeft">←<span class="cap">左移</span></button>
-      <button id="tRight">→<span class="cap">右移</span></button>
-      <button id="tRotate">⟳<span class="cap">旋转</span></button>
-      <button id="tDown">↓<span class="cap">加速</span></button>
-      <button id="tDrop">⤓<span class="cap">落到底</span></button>
-    </div>
-    <div class="row">
-      <button class="btn ghost" id="tetrisPauseBtn">暂停</button>
-      <button class="btn ghost" id="tetrisRestartBtn">重新开始</button>
-    </div>
-    <p class="hint">一次消 4 行分最高。每消 10 行升一级，方块落得越来越快。最高分同样存在自己浏览器里。</p>
-  </section>
-
-  <p class="foot">纯网页小游戏，分数只存在你自己的浏览器里，不收集任何信息。</p>
-  <div id="test-result"></div>
 </div>
-
+<div id="test-result"></div>
 <script>
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id)};
+var canvas=$("game"),ctx=canvas.getContext("2d");
+var W=0,H=0,DPR=1;
+function resize(){
+  DPR=Math.min(2,window.devicePixelRatio||1);
+  W=window.innerWidth;H=window.innerHeight;
+  canvas.width=W*DPR;canvas.height=H*DPR;
+  canvas.style.width=W+"px";canvas.style.height=H+"px";
+}
+window.addEventListener("resize",resize);resize();
+var WORLD_R=1700;
+var COLORS=["#ffb3c6","#ffc48f","#ffe29a","#a8e6a3","#9fe8dd","#a3c8ff","#cdb4f6","#ffb3ab","#9fe8c9","#f6b8e6","#a8e2ff","#ffd1a3"];
+var BOT_NAMES=["绵绵","团团","阿橘","泡泡","卷卷","豆豆","花花","大壮","咩咩","果果","圆圆","跳跳"];
+function rand(a,b){return a+Math.random()*(b-a)}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
-var audioCtx=null, soundOn=true;
-function beep(freq,dur){
-  if(!soundOn)return;
-  try{
-    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    var o=audioCtx.createOscillator(),g=audioCtx.createGain();
-    o.frequency.value=freq;o.type="sine";
-    g.gain.setValueAtTime(.12,audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+(dur||.12));
-    o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+(dur||.12));
-  }catch(e){}
+function angleDiff(a,b){var d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d}
+function turnToward(cur,target,maxStep){
+  var d=angleDiff(cur,target);
+  if(Math.abs(d)<=maxStep)return target;
+  return cur+Math.sign(d)*maxStep;
 }
-
-/* ---------- tabs ---------- */
-var activeTab="snake";
-function switchTab(name){
-  activeTab=name;
-  $("tab-snake").classList.toggle("active",name==="snake");
-  $("tab-tetris").classList.toggle("active",name==="tetris");
-  $("panel-snake").classList.toggle("active",name==="snake");
-  $("panel-tetris").classList.toggle("active",name==="tetris");
-  if(name!=="snake"&&snake.running&&!snake.paused)pauseSnake(true);
-  if(name!=="tetris"&&tetris.running&&!tetris.paused)pauseTetris(true);
+function makeSnake(name,color,x,y,score,isPlayer){
+  var angle=rand(0,Math.PI*2),trail=[];
+  for(var i=0;i<400;i++)trail.push({x:x-Math.cos(angle)*i*4,y:y-Math.sin(angle)*i*4});
+  return {name:name,color:color,x:x,y:y,angle:angle,target:angle,score:score,trail:trail,isPlayer:!!isPlayer,alive:true,boost:false,think:0,dropTimer:0};
 }
-$("tab-snake").addEventListener("click",function(){switchTab("snake")});
-$("tab-tetris").addEventListener("click",function(){switchTab("tetris")});
-
-/* ================= 贪吃蛇 ================= */
-var GRID=20,CELL=400/GRID;
-var snake={body:[],dir:{x:1,y:0},queue:[],food:{x:15,y:10},score:0,best:+(store("snake-best")||0),
-  baseSpeed:150,speed:150,running:false,paused:false,over:false,timer:null,eaten:0};
-var sctx=$("snakeCanvas").getContext("2d");
-
-function randomFood(body){
-  while(true){
-    var f={x:Math.floor(Math.random()*GRID),y:Math.floor(Math.random()*GRID)};
-    var hit=body.some(function(s){return s.x===f.x&&s.y===f.y});
-    if(!hit)return f;
-  }
+function shade(hex,amt){
+  var n=parseInt(hex.slice(1),16);
+  var r=Math.max(0,Math.min(255,(n>>16)+amt));
+  var g=Math.max(0,Math.min(255,((n>>8)&255)+amt));
+  var b=Math.max(0,Math.min(255,(n&255)+amt));
+  return "rgb("+r+","+g+","+b+")";
 }
-function resetSnake(){
-  snake.body=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];
-  snake.dir={x:1,y:0};snake.queue=[];snake.score=0;snake.eaten=0;
-  snake.speed=snake.baseSpeed;snake.over=false;snake.paused=false;
-  snake.food=randomFood(snake.body);
-  updateSnakeStats();drawSnake();
+function radiusOf(s){return 10+Math.min(20,Math.sqrt(s.score)*0.62)}
+function lengthOf(s){return Math.round(100+s.score)}
+var player=null,bots=[],foods=[],running=false,paused=false,over=false,kills=0;
+var best=+(store("snake-best-length")||0);
+var cam={x:0,y:0,scale:1};
+function spawnFood(x,y,value,big){
+  var a=rand(0,Math.PI*2),r=Math.sqrt(Math.random())*(WORLD_R-60);
+  foods.push({x:x!==undefined?x:Math.cos(a)*r,y:y!==undefined?y:Math.sin(a)*r,
+    v:value||pick([1,1,1,2,2,3]),color:pick(COLORS),r:big?rand(7,10):rand(3.5,6.5),pulse:rand(0,Math.PI*2)});
 }
-function updateSnakeStats(){
-  $("snakeScore").textContent=snake.score;
-  $("snakeBest").textContent=snake.best;
-  $("snakeLen").textContent=snake.body.length;
-}
-function drawSnake(){
-  sctx.fillStyle="#fffaf2";sctx.fillRect(0,0,400,400);
-  sctx.strokeStyle="#ffe8d6";sctx.lineWidth=1;
-  for(var i=1;i<GRID;i++){
-    sctx.beginPath();sctx.moveTo(i*CELL,0);sctx.lineTo(i*CELL,400);sctx.stroke();
-    sctx.beginPath();sctx.moveTo(0,i*CELL);sctx.lineTo(400,i*CELL);sctx.stroke();
-  }
-  // food
-  var fx=snake.food.x*CELL+CELL/2,fy=snake.food.y*CELL+CELL/2;
-  sctx.fillStyle="#ff4757";sctx.beginPath();sctx.arc(fx,fy+1,CELL*.38,0,Math.PI*2);sctx.fill();
-  sctx.strokeStyle="#7a4a21";sctx.lineWidth=2;
-  sctx.beginPath();sctx.moveTo(fx,fy-CELL*.32);sctx.quadraticCurveTo(fx+3,fy-CELL*.55,fx+6,fy-CELL*.5);sctx.stroke();
-  sctx.fillStyle="#2ed573";sctx.beginPath();sctx.ellipse(fx+6,fy-CELL*.42,5,3,-.5,0,Math.PI*2);sctx.fill();
-  // body
-  for(var j=snake.body.length-1;j>=0;j--){
-    var s=snake.body[j],t=j/Math.max(1,snake.body.length-1);
-    sctx.fillStyle=j===0?"#1faa59":("rgb("+Math.round(46+t*70)+","+Math.round(204-t*40)+","+Math.round(113-t*30)+")");
-    roundRect(sctx,s.x*CELL+1,s.y*CELL+1,CELL-2,CELL-2,6);sctx.fill();
-  }
-  // eyes
-  if(snake.body.length){
-    var h=snake.body[0],cx=h.x*CELL+CELL/2,cy=h.y*CELL+CELL/2;
-    var ex=snake.dir.x*3,ey=snake.dir.y*3,px=snake.dir.y*4,py=snake.dir.x*4;
-    sctx.fillStyle="#fff";
-    sctx.beginPath();sctx.arc(cx+ex+px,cy+ey+py,3.4,0,Math.PI*2);sctx.fill();
-    sctx.beginPath();sctx.arc(cx+ex-px,cy+ey-py,3.4,0,Math.PI*2);sctx.fill();
-    sctx.fillStyle="#223";
-    sctx.beginPath();sctx.arc(cx+ex*1.6+px,cy+ey*1.6+py,1.8,0,Math.PI*2);sctx.fill();
-    sctx.beginPath();sctx.arc(cx+ex*1.6-px,cy+ey*1.6-py,1.8,0,Math.PI*2);sctx.fill();
-  }
-}
-function roundRect(ctx,x,y,w,h,r){
-  ctx.beginPath();
-  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
-  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
-}
-function setSnakeDir(x,y){
-  var last=snake.queue.length?snake.queue[snake.queue.length-1]:snake.dir;
-  if(last.x===-x&&last.y===-y)return;
-  if(last.x===x&&last.y===y)return;
-  if(snake.queue.length<3)snake.queue.push({x:x,y:y});
-}
-function snakeStep(){
-  if(snake.queue.length)snake.dir=snake.queue.shift();
-  var head={x:snake.body[0].x+snake.dir.x,y:snake.body[0].y+snake.dir.y};
-  var eating=head.x===snake.food.x&&head.y===snake.food.y;
-  var limit=eating?snake.body.length:snake.body.length-1;
-  var hitSelf=false;
-  for(var i=0;i<limit;i++)if(snake.body[i].x===head.x&&snake.body[i].y===head.y)hitSelf=true;
-  if(head.x<0||head.y<0||head.x>=GRID||head.y>=GRID||hitSelf){gameOverSnake();return false}
-  snake.body.unshift(head);
-  if(eating){
-    snake.score+=10;snake.eaten++;
-    if(snake.score>snake.best){snake.best=snake.score;store("snake-best",String(snake.best))}
-    snake.food=randomFood(snake.body);
-    snake.speed=Math.max(70,snake.baseSpeed-snake.eaten*4);
-    beep(880,.1);restartSnakeTimer();
-  }else{
-    snake.body.pop();
-  }
-  updateSnakeStats();drawSnake();return true;
-}
-function restartSnakeTimer(){
-  if(snake.timer)clearInterval(snake.timer);
-  if(snake.running&&!snake.paused)snake.timer=setInterval(snakeStep,snake.speed);
-}
-function startSnake(){
-  if(snake.over||!snake.running)resetSnake();
-  snake.running=true;snake.paused=false;snake.over=false;
-  $("snakeOverlay").classList.add("hidden");
-  $("snakePauseBtn").textContent="暂停";
-  restartSnakeTimer();
-}
-function pauseSnake(auto){
-  if(!snake.running||snake.over)return;
-  snake.paused=!snake.paused;
-  if(auto)snake.paused=true;
-  $("snakePauseBtn").textContent=snake.paused?"继续":"暂停";
-  if(snake.paused){
-    if(snake.timer)clearInterval(snake.timer);
-    $("snakeOverlayTitle").textContent="暂停了";
-    $("snakeOverlayText").textContent="歇口气，点继续接着玩。";
-    $("snakeStartBtn").textContent="继续";
-    $("snakeOverlay").classList.remove("hidden");
-  }else{
-    $("snakeOverlay").classList.add("hidden");
-    restartSnakeTimer();
-  }
-}
-function gameOverSnake(){
-  snake.over=true;snake.running=false;
-  if(snake.timer)clearInterval(snake.timer);
-  beep(220,.3);
-  $("snakeOverlayTitle").textContent="游戏结束";
-  $("snakeOverlayText").innerHTML="这局得分 <b>"+snake.score+"</b>，长度 "+snake.body.length+"。<br>"+(snake.score>=snake.best&&snake.score>0?"新纪录！":"最高分 "+snake.best+"，再来一局试试。");
-  $("snakeStartBtn").textContent="再来一局";
-  $("snakeOverlay").classList.remove("hidden");
-  drawSnake();
-}
-$("snakeStartBtn").addEventListener("click",function(){
-  if(snake.paused&&snake.running&&!snake.over){pauseSnake(false);return}
-  startSnake();
-});
-$("snakePauseBtn").addEventListener("click",function(){pauseSnake(false)});
-$("snakeRestartBtn").addEventListener("click",function(){snake.running=false;snake.over=true;startSnake()});
-document.querySelectorAll(".speed button").forEach(function(b){
-  b.addEventListener("click",function(){
-    document.querySelectorAll(".speed button").forEach(function(x){x.classList.remove("active")});
-    b.classList.add("active");
-    snake.baseSpeed=+b.dataset.speed;
-    snake.speed=Math.max(70,snake.baseSpeed-snake.eaten*4);
-    restartSnakeTimer();
+function resetGame(){
+  player=makeSnake("我","#FF7E9D",0,0,24,true);
+  bots=BOT_NAMES.map(function(name,i){
+    var a=rand(0,Math.PI*2),r=rand(500,1400);
+    return makeSnake(name,COLORS[i%COLORS.length],Math.cos(a)*r,Math.sin(a)*r,rand(30,520),false);
   });
-});
-var DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
-document.querySelectorAll(".dpad button").forEach(function(b){
-  b.addEventListener("pointerdown",function(e){e.preventDefault();var d=DIRS[b.dataset.dir];setSnakeDir(d[0],d[1])});
-});
-var touchStart=null;
-$("snakeCanvas").addEventListener("touchstart",function(e){touchStart=e.touches[0]},{passive:true});
-$("snakeCanvas").addEventListener("touchmove",function(e){
-  if(!touchStart)return;e.preventDefault();
-  var t=e.touches[0],dx=t.clientX-touchStart.clientX,dy=t.clientY-touchStart.clientY;
-  if(Math.abs(dx)<24&&Math.abs(dy)<24)return;
-  if(Math.abs(dx)>Math.abs(dy))setSnakeDir(dx>0?1:-1,0);else setSnakeDir(0,dy>0?1:-1);
-  touchStart=t;
-},{passive:false});
-
-/* ================= 俄罗斯方块 ================= */
-var COLS=10,ROWS=20,TCELL=30;
-var SHAPES={
-  I:[[1,1,1,1]],O:[[1,1],[1,1]],T:[[0,1,0],[1,1,1]],
-  S:[[0,1,1],[1,1,0]],Z:[[1,1,0],[0,1,1]],
-  J:[[1,0,0],[1,1,1]],L:[[0,0,1],[1,1,1]]
-};
-var COLORS={I:"#00b8d9",O:"#ffb020",T:"#9b5de5",S:"#2ed573",Z:"#ff4757",J:"#3b82f6",L:"#ff7f2a"};
-var TYPES=Object.keys(SHAPES);
-var tetris={board:[],piece:null,next:null,score:0,best:+(store("tetris-best")||0),
-  lines:0,level:1,running:false,paused:false,over:false,timer:null};
-var tctx=$("tetrisCanvas").getContext("2d");
-var nctx=$("nextCanvas").getContext("2d");
-
-function emptyBoard(){
-  var b=[];for(var y=0;y<ROWS;y++){b.push(new Array(COLS).fill(null))}return b;
+  foods=[];for(var i=0;i<520;i++)spawnFood();
+  kills=0;over=false;paused=false;
+  cam.x=player.x;cam.y=player.y;
+  hudTimer=0;updateHUD();
 }
-function randomType(){return TYPES[Math.floor(Math.random()*TYPES.length)]}
-function makePiece(type){
-  var m=SHAPES[type].map(function(r){return r.slice()});
-  return {type:type,matrix:m,x:Math.floor((COLS-m[0].length)/2),y:0};
+function allSnakes(){return [player].concat(bots.filter(function(b){return b.alive}))}
+function moveSnake(s,dt){
+  var turnRate=s.boost?2.5:3.4;
+  s.angle=turnToward(s.angle,s.target,turnRate*dt);
+  var boosting=s.boost&&s.score>12;
+  var speed=boosting?315:175;
+  if(boosting){
+    s.score=Math.max(12,s.score-dt*7);
+    s.dropTimer-=dt;
+    if(s.dropTimer<=0){
+      s.dropTimer=0.22;
+      var tail=s.trail[Math.min(s.trail.length-1,Math.floor(s.score*2.2))];
+      if(tail)spawnFood(tail.x+rand(-8,8),tail.y+rand(-8,8),1);
+    }
+  }
+  s.x+=Math.cos(s.angle)*speed*dt;
+  s.y+=Math.sin(s.angle)*speed*dt;
+  s.trail.unshift({x:s.x,y:s.y});
+  var maxPoints=Math.floor(60+s.score*2.4);
+  if(s.trail.length>maxPoints)s.trail.length=maxPoints;
 }
-function collides(board,matrix,px,py){
-  for(var y=0;y<matrix.length;y++)for(var x=0;x<matrix[y].length;x++){
-    if(!matrix[y][x])continue;
-    var bx=px+x,by=py+y;
-    if(bx<0||bx>=COLS||by>=ROWS)return true;
-    if(by>=0&&board[by][bx])return true;
+function botThink(s,dt){
+  s.think-=dt;
+  if(Math.hypot(s.x,s.y)>WORLD_R-260){
+    s.target=Math.atan2(-s.y,-s.x)+rand(-0.4,0.4);s.boost=false;return;
+  }
+  if(s.think>0)return;
+  s.think=rand(0.5,1.4);
+  if(Math.random()<0.72){
+    var bestF=null,bestD=1e12;
+    for(var i=0;i<foods.length;i+=7){
+      var f=foods[i],d=(f.x-s.x)*(f.x-s.x)+(f.y-s.y)*(f.y-s.y);
+      if(d<bestD){bestD=d;bestF=f}
+    }
+    if(bestF)s.target=Math.atan2(bestF.y-s.y,bestF.x-s.x)+rand(-0.25,0.25);
+  }else{
+    s.target=s.angle+rand(-1.1,1.1);
+  }
+  s.boost=Math.random()<0.1&&s.score>80;
+}
+function eatFood(s){
+  var eatR=radiusOf(s)+16;
+  for(var i=foods.length-1;i>=0;i--){
+    var f=foods[i],dx=f.x-s.x,dy=f.y-s.y,d2=dx*dx+dy*dy;
+    if(d2<eatR*eatR){
+      s.score+=f.v;foods.splice(i,1);spawnFood();
+    }else if(s.isPlayer&&d2<110*110){
+      f.x-=dx*0.06;f.y-=dy*0.06;
+    }
+  }
+}
+function hitsBody(s,other){
+  var r=radiusOf(other)*0.82;
+  var start=Math.floor(radiusOf(s)*1.6/4)+4;
+  for(var i=start;i<other.trail.length;i+=3){
+    var p=other.trail[i],dx=p.x-s.x,dy=p.y-s.y;
+    if(dx*dx+dy*dy<r*r)return true;
   }
   return false;
 }
-function rotateMatrix(m){
-  return m[0].map(function(_,i){return m.map(function(row){return row[i]}).reverse()});
-}
-function clearLines(board){
-  var cleared=0;
-  for(var y=ROWS-1;y>=0;y--){
-    if(board[y].every(function(c){return c})){
-      board.splice(y,1);board.unshift(new Array(COLS).fill(null));
-      cleared++;y++;
-    }
+function hitsSelf(s){
+  var r=radiusOf(s)*0.8;
+  for(var i=46;i<s.trail.length;i+=3){
+    var p=s.trail[i],dx=p.x-s.x,dy=p.y-s.y;
+    if(dx*dx+dy*dy<r*r)return true;
   }
-  return cleared;
+  return false;
 }
-var LINE_SCORE=[0,100,300,500,800];
-function resetTetris(){
-  tetris.board=emptyBoard();tetris.score=0;tetris.lines=0;tetris.level=1;
-  tetris.over=false;tetris.paused=false;
-  tetris.next=randomType();spawnPiece();
-  updateTetrisStats();drawTetris();
-}
-function spawnPiece(){
-  tetris.piece=makePiece(tetris.next||randomType());
-  tetris.next=randomType();
-  if(collides(tetris.board,tetris.piece.matrix,tetris.piece.x,tetris.piece.y)){
-    tetris.piece.y=-1;
-    if(collides(tetris.board,tetris.piece.matrix,tetris.piece.x,tetris.piece.y))gameOverTetris();
+function killSnake(s,byPlayer){
+  s.alive=false;
+  for(var i=0;i<s.trail.length;i+=6){
+    var p=s.trail[i];
+    if(Math.random()<0.75)spawnFood(p.x+rand(-14,14),p.y+rand(-14,14),pick([2,3,4]),true);
   }
-  drawNext();
-}
-function dropInterval(){return Math.max(120,800-(tetris.level-1)*70)}
-function restartTetrisTimer(){
-  if(tetris.timer)clearInterval(tetris.timer);
-  if(tetris.running&&!tetris.paused)tetris.timer=setInterval(function(){tetrisStep()},dropInterval());
-}
-function lockPiece(){
-  var p=tetris.piece;
-  for(var y=0;y<p.matrix.length;y++)for(var x=0;x<p.matrix[y].length;x++){
-    if(!p.matrix[y][x])continue;
-    var by=p.y+y,bx=p.x+x;
-    if(by<0){gameOverTetris();return}
-    tetris.board[by][bx]=p.type;
-  }
-  var cleared=clearLines(tetris.board);
-  if(cleared){
-    tetris.lines+=cleared;
-    tetris.score+=LINE_SCORE[cleared]*tetris.level;
-    tetris.level=Math.floor(tetris.lines/10)+1;
-    if(tetris.score>tetris.best){tetris.best=tetris.score;store("tetris-best",String(tetris.best))}
-    beep(cleared===4?1320:990,.15);
-    restartTetrisTimer();
-  }else beep(440,.05);
-  updateTetrisStats();
-  spawnPiece();
-}
-function tetrisStep(){
-  if(!tetris.running||tetris.paused||tetris.over)return;
-  var p=tetris.piece;
-  if(!collides(tetris.board,p.matrix,p.x,p.y+1)){p.y++}
-  else{lockPiece()}
-  drawTetris();
-}
-function moveTetris(dx){
-  if(!tetris.running||tetris.paused||tetris.over)return;
-  var p=tetris.piece;
-  if(!collides(tetris.board,p.matrix,p.x+dx,p.y)){p.x+=dx;drawTetris()}
-}
-function rotateTetris(){
-  if(!tetris.running||tetris.paused||tetris.over)return;
-  var p=tetris.piece,rotated=rotateMatrix(p.matrix);
-  var kicks=[0,-1,1,-2,2];
-  for(var i=0;i<kicks.length;i++){
-    if(!collides(tetris.board,rotated,p.x+kicks[i],p.y)){
-      p.matrix=rotated;p.x+=kicks[i];drawTetris();return;
-    }
-  }
-}
-function softDrop(){
-  if(!tetris.running||tetris.paused||tetris.over)return;
-  var p=tetris.piece;
-  if(!collides(tetris.board,p.matrix,p.x,p.y+1)){p.y++;tetris.score+=1;updateTetrisStats()}
-  else lockPiece();
-  drawTetris();
-}
-function hardDrop(){
-  if(!tetris.running||tetris.paused||tetris.over)return;
-  var p=tetris.piece,dist=0;
-  while(!collides(tetris.board,p.matrix,p.x,p.y+1)){p.y++;dist++}
-  tetris.score+=dist*2;updateTetrisStats();
-  lockPiece();drawTetris();
-}
-function drawBlock(ctx,x,y,size,type){
-  ctx.fillStyle=COLORS[type];
-  roundRect(ctx,x+1,y+1,size-2,size-2,5);ctx.fill();
-  ctx.fillStyle="rgba(255,255,255,.35)";
-  roundRect(ctx,x+3,y+3,size-6,(size-6)/2.4,4);ctx.fill();
-}
-function drawTetris(){
-  tctx.fillStyle="#fffaf2";tctx.fillRect(0,0,300,600);
-  tctx.strokeStyle="#ffe8d6";tctx.lineWidth=1;
-  for(var i=1;i<COLS;i++){tctx.beginPath();tctx.moveTo(i*TCELL,0);tctx.lineTo(i*TCELL,600);tctx.stroke()}
-  for(var j=1;j<ROWS;j++){tctx.beginPath();tctx.moveTo(0,j*TCELL);tctx.lineTo(300,j*TCELL);tctx.stroke()}
-  for(var y=0;y<ROWS;y++)for(var x=0;x<COLS;x++){
-    if(tetris.board[y]&&tetris.board[y][x])drawBlock(tctx,x*TCELL,y*TCELL,TCELL,tetris.board[y][x]);
-  }
-  var p=tetris.piece;
-  if(p)for(var py=0;py<p.matrix.length;py++)for(var px=0;px<p.matrix[py].length;px++){
-    if(p.matrix[py][px]&&p.y+py>=0)drawBlock(tctx,(p.x+px)*TCELL,(p.y+py)*TCELL,TCELL,p.type);
-  }
-}
-function drawNext(){
-  nctx.fillStyle="#fff4ec";nctx.fillRect(0,0,104,104);
-  if(!tetris.next)return;
-  var m=SHAPES[tetris.next],size=22;
-  var w=m[0].length*size,h=m.length*size;
-  var ox=(104-w)/2,oy=(104-h)/2;
-  for(var y=0;y<m.length;y++)for(var x=0;x<m[y].length;x++){
-    if(m[y][x])drawBlock(nctx,ox+x*size,oy+y*size,size,tetris.next);
-  }
-}
-function updateTetrisStats(){
-  $("tetrisScore").textContent=tetris.score;
-  $("tetrisBest").textContent=tetris.best;
-  $("tetrisLines").textContent=tetris.lines;
-  $("tetrisLevel").textContent=tetris.level;
-}
-function startTetris(){
-  if(tetris.over||!tetris.running)resetTetris();
-  tetris.running=true;tetris.paused=false;tetris.over=false;
-  $("tetrisOverlay").classList.add("hidden");
-  $("tetrisPauseBtn").textContent="暂停";
-  restartTetrisTimer();drawTetris();
-}
-function pauseTetris(auto){
-  if(!tetris.running||tetris.over)return;
-  tetris.paused=!tetris.paused;
-  if(auto)tetris.paused=true;
-  $("tetrisPauseBtn").textContent=tetris.paused?"继续":"暂停";
-  if(tetris.paused){
-    if(tetris.timer)clearInterval(tetris.timer);
-    $("tetrisOverlayTitle").textContent="暂停了";
-    $("tetrisOverlayText").textContent="歇口气，点继续接着玩。";
-    $("tetrisStartBtn").textContent="继续";
-    $("tetrisOverlay").classList.remove("hidden");
+  if(byPlayer)kills++;
+  if(s.isPlayer){
+    over=true;running=false;
+    var len=lengthOf(player);
+    if(len>best){best=len;store("snake-best-length",String(best))}
+    $("ovTitle").textContent="游戏结束";
+    $("ovText").innerHTML="这局长度 <b>"+len+"</b>，击杀 <b>"+kills+"</b>。<br>"+(len>=best?"新纪录！":"最高纪录 "+best+"，再来一局。");
+    $("startBtn").textContent="再来一局";
+    $("ovBest").textContent="";
+    $("overlay").classList.remove("hidden");
   }else{
-    $("tetrisOverlay").classList.add("hidden");
-    restartTetrisTimer();
+    setTimeout(function(){
+      var a=rand(0,Math.PI*2),r=rand(900,1500);
+      var idx=bots.indexOf(s);
+      if(idx>=0)bots[idx]=makeSnake(s.name,s.color,Math.cos(a)*r,Math.sin(a)*r,rand(30,300),false);
+    },2500);
   }
 }
-function gameOverTetris(){
-  tetris.over=true;tetris.running=false;
-  if(tetris.timer)clearInterval(tetris.timer);
-  beep(220,.3);
-  $("tetrisOverlayTitle").textContent="游戏结束";
-  $("tetrisOverlayText").innerHTML="这局得分 <b>"+tetris.score+"</b>，消了 "+tetris.lines+" 行。<br>"+(tetris.score>=tetris.best&&tetris.score>0?"新纪录！":"最高分 "+tetris.best+"，再来一局试试。");
-  $("tetrisStartBtn").textContent="再来一局";
-  $("tetrisOverlay").classList.remove("hidden");
-  drawTetris();
+function step(dt){
+  if(!running||paused||over)return;
+  moveSnake(player,dt);
+  bots.forEach(function(b){if(b.alive){botThink(b,dt);moveSnake(b,dt)}});
+  allSnakes().forEach(eatFood);
+  if(Math.hypot(player.x,player.y)>WORLD_R){killSnake(player,false);return}
+  var snakes=allSnakes();
+  for(var i=0;i<snakes.length;i++){
+    var s=snakes[i];
+    for(var j=0;j<snakes.length;j++){
+      if(i===j)continue;
+      if(hitsBody(s,snakes[j])){
+        if(s.isPlayer&&window.__demoMode)continue;
+        killSnake(s,snakes[j].isPlayer);break;
+      }
+    }
+    if(over)return;
+  }
+  cam.x+=(player.x-cam.x)*Math.min(1,dt*6);
+  cam.y+=(player.y-cam.y)*Math.min(1,dt*6);
+  var targetScale=Math.min(1.15,Math.max(0.55,Math.min(W,H)/760))*(16/(radiusOf(player)+6));
+  cam.scale+=(Math.min(1.2,Math.max(0.5,targetScale))-cam.scale)*Math.min(1,dt*3);
+  updateHUD();
 }
-$("tetrisStartBtn").addEventListener("click",function(){
-  if(tetris.paused&&tetris.running&&!tetris.over){pauseTetris(false);return}
-  startTetris();
-});
-$("tetrisPauseBtn").addEventListener("click",function(){pauseTetris(false)});
-$("tetrisRestartBtn").addEventListener("click",function(){tetris.running=false;tetris.over=true;startTetris()});
-function bindHold(id,fn){
-  var el=$(id),timer=null;
-  el.addEventListener("pointerdown",function(e){e.preventDefault();fn();timer=setInterval(fn,110)});
-  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
-    el.addEventListener(ev,function(){if(timer)clearInterval(timer)});
+function draw(){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  var bg=ctx.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,"#CDEFA3");bg.addColorStop(0.55,"#AEEB8A");bg.addColorStop(1,"#9FE870");
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  if(!player)return;
+  var scale=cam.scale;
+  ctx.save();
+  ctx.translate(W/2,H/2);ctx.scale(scale,scale);ctx.translate(-cam.x,-cam.y);
+  var viewR=Math.max(W,H)/scale/2+80;
+  var gx0=Math.floor((cam.x-viewR)/64)*64,gx1=cam.x+viewR;
+  var gy0=Math.floor((cam.y-viewR)/64)*64,gy1=cam.y+viewR;
+  // grass patches + flowers (deterministic by cell)
+  for(var gx=Math.floor((cam.x-viewR)/260);gx<Math.floor((cam.x+viewR)/260)+1;gx++){
+    for(var gy=Math.floor((cam.y-viewR)/260);gy<Math.floor((cam.y+viewR)/260)+1;gy++){
+      var seed=Math.abs(Math.sin(gx*127.1+gy*311.7)*43758.5453)%1;
+      var px2=gx*260+seed*160,py2=gy*260+((seed*7)%1)*160;
+      ctx.fillStyle=seed>0.5?"rgba(126,217,87,.5)":"rgba(183,240,165,.55)";
+      ctx.beginPath();ctx.ellipse(px2,py2,90+seed*70,46+seed*34,seed*3,0,Math.PI*2);ctx.fill();
+      if(seed>0.62){
+        ctx.fillStyle="#FFF3B0";
+        ctx.beginPath();ctx.arc(px2+40,py2-20,5,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle="#FF9EB5";
+        ctx.beginPath();ctx.arc(px2-52,py2+26,4.5,0,Math.PI*2);ctx.fill();
+      }
+    }
+  }
+  ctx.fillStyle="rgba(120,160,110,.14)";
+  ctx.beginPath();ctx.arc(0,0,WORLD_R,0,Math.PI*2);
+  ctx.rect(cam.x-viewR,cam.y-viewR,viewR*2,viewR*2);
+  ctx.fill("evenodd");
+  ctx.strokeStyle="#b07a4a";ctx.lineWidth=6/scale;ctx.setLineDash([26/scale,18/scale]);
+  ctx.beginPath();ctx.arc(0,0,WORLD_R,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+  var t=performance.now()/300;
+  for(var i=0;i<foods.length;i++){
+    var f=foods[i];
+    if(Math.abs(f.x-cam.x)>viewR||Math.abs(f.y-cam.y)>viewR)continue;
+    var pr=f.r*(1+Math.sin(t+f.pulse)*0.15);
+    if(f.v>=3){
+      ctx.fillStyle="#ff8a3c";ctx.shadowColor="#ff8a3c";ctx.shadowBlur=8;
+      ctx.beginPath();ctx.arc(f.x,f.y,pr+2,0,Math.PI*2);ctx.fill();
+      ctx.shadowBlur=0;ctx.strokeStyle="#57b368";ctx.lineWidth=2;ctx.lineCap="round";
+      ctx.beginPath();ctx.moveTo(f.x,f.y-pr-2);ctx.lineTo(f.x-3,f.y-pr-9);
+      ctx.moveTo(f.x,f.y-pr-2);ctx.lineTo(f.x+3,f.y-pr-9);ctx.stroke();
+    }else{
+      ctx.strokeStyle=f.v===2?"#3fae5a":"#6fce7e";ctx.lineWidth=2.4;ctx.lineCap="round";
+      ctx.shadowColor="#6fce7e";ctx.shadowBlur=5;
+      ctx.beginPath();
+      ctx.moveTo(f.x,f.y+pr);ctx.quadraticCurveTo(f.x-pr,f.y-pr,f.x-pr*1.2,f.y-pr*1.7);
+      ctx.moveTo(f.x,f.y+pr);ctx.quadraticCurveTo(f.x,f.y-pr*1.2,f.x,f.y-pr*2);
+      ctx.moveTo(f.x,f.y+pr);ctx.quadraticCurveTo(f.x+pr,f.y-pr,f.x+pr*1.2,f.y-pr*1.7);
+      ctx.stroke();ctx.shadowBlur=0;
+    }
+  }
+  ctx.shadowBlur=0;
+  var snakes=bots.filter(function(b){return b.alive}).concat(player.alive?[player]:[]);
+  snakes.forEach(function(s){drawSnake(s,viewR)});
+  ctx.restore();
+  drawMinimap();
+}
+function drawSheepUnit(x,y,angle,size,color,isHead,trotPhase){
+  var ex=Math.cos(angle),ey=Math.sin(angle),px=-ey,py=ex;
+  // legs (trot)
+  ctx.strokeStyle="#8a6a58";ctx.lineCap="round";ctx.lineWidth=Math.max(2.5,size*0.16);
+  var swing=Math.sin(trotPhase)*size*0.22;
+  [[-0.35,1],[0.35,-1]].forEach(function(lg){
+    ctx.beginPath();
+    ctx.moveTo(x+px*size*0.45*lg[0]*2*0.5+ex*size*0.2,y+py*size*0.45*lg[0]*2*0.5+ey*size*0.2+size*0.45);
+    ctx.lineTo(x+px*size*0.45*lg[0]*2*0.5+ex*swing*lg[1],y+py*size*0.45*lg[0]*2*0.5+ey*swing*lg[1]+size*1.05);
+    ctx.stroke();
   });
+  // fluffy wool body: cloud of puffs
+  var puffs=[[-0.55,0,0.62],[-0.2,-0.32,0.66],[0.25,-0.3,0.64],[0.55,0.05,0.58],[0,0.22,0.66],[-0.35,0.3,0.55],[0.35,0.32,0.55]];
+  ctx.fillStyle=color;
+  puffs.forEach(function(o){
+    ctx.beginPath();
+    ctx.arc(x+ex*size*o[0]+px*size*o[1],y+ey*size*o[0]+py*size*o[1],size*o[2],0,Math.PI*2);
+    ctx.fill();
+  });
+  ctx.fillStyle="rgba(255,255,255,.95)";
+  puffs.forEach(function(o){
+    ctx.beginPath();
+    ctx.arc(x+ex*size*o[0]+px*size*o[1],y+ey*size*o[0]+py*size*o[1]-size*0.22,size*o[2]*0.72,0,Math.PI*2);
+    ctx.fill();
+  });
+  // tail puff
+  ctx.fillStyle="#ffffff";
+  ctx.beginPath();ctx.arc(x-ex*size*1.05,y-ey*size*1.05-size*0.15,size*0.34,0,Math.PI*2);ctx.fill();
+  // head at front
+  var hr=size*(isHead?0.78:0.62);
+  var hx=x+ex*size*1.05,hy=y+ey*size*1.05-size*0.18;
+  [1,-1].forEach(function(side){
+    ctx.save();
+    ctx.translate(hx+px*hr*0.85*side-ex*hr*0.2,hy+py*hr*0.85*side-ey*hr*0.2);
+    ctx.rotate(angle+side*1.1);
+    ctx.fillStyle="#f9d7e0";
+    ctx.beginPath();ctx.ellipse(0,0,hr*0.55,hr*0.3,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#f2a9bf";
+    ctx.beginPath();ctx.ellipse(0,0,hr*0.34,hr*0.17,0,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+    // horn curl
+    ctx.strokeStyle="#e0aa6e";ctx.lineWidth=Math.max(2.5,hr*0.2);ctx.lineCap="round";
+    ctx.beginPath();
+    ctx.arc(hx+px*hr*0.55*side-ex*hr*0.4,hy+py*hr*0.55*side-ey*hr*0.4,hr*0.3,angle+side*0.6,angle+side*0.6+Math.PI*1.6);
+    ctx.stroke();
+  });
+  ctx.fillStyle="#fff8f0";
+  ctx.beginPath();ctx.arc(hx,hy,hr,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="rgba(230,180,170,.6)";ctx.lineWidth=2;ctx.stroke();
+  // wool cap
+  ctx.fillStyle="#ffffff";
+  [[0,-0.6,0.5],[0.45,-0.42,0.4],[-0.45,-0.42,0.4],[0.22,-0.7,0.38],[-0.22,-0.7,0.38]].forEach(function(o){
+    ctx.beginPath();
+    ctx.arc(hx+ex*hr*o[1]+px*hr*o[0],hy+ey*hr*o[1]+py*hr*o[0],hr*o[2],0,Math.PI*2);
+    ctx.fill();
+  });
+  [1,-1].forEach(function(side){
+    var cx=hx+ex*hr*0.2+px*hr*0.4*side,cy=hy+ey*hr*0.2+py*hr*0.4*side;
+    ctx.fillStyle="#3a2e35";
+    ctx.beginPath();ctx.arc(cx,cy,hr*0.17,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#fff";
+    ctx.beginPath();ctx.arc(cx+hr*0.06,cy-hr*0.06,hr*0.06,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="rgba(255,150,175,.7)";
+    ctx.beginPath();ctx.arc(hx+ex*hr*0.45+px*hr*0.66*side,hy+ey*hr*0.45+py*hr*0.66*side,hr*0.2,0,Math.PI*2);ctx.fill();
+  });
+  ctx.fillStyle="#ef8fa8";
+  ctx.beginPath();ctx.ellipse(hx+ex*hr*0.55,hy+ey*hr*0.55,hr*0.16,hr*0.11,angle,0,Math.PI*2);ctx.fill();
 }
-bindHold("tLeft",function(){moveTetris(-1)});
-bindHold("tRight",function(){moveTetris(1)});
-bindHold("tDown",softDrop);
-$("tRotate").addEventListener("pointerdown",function(e){e.preventDefault();rotateTetris()});
-$("tDrop").addEventListener("pointerdown",function(e){e.preventDefault();hardDrop()});
-var tTouch=null;
-$("tetrisCanvas").addEventListener("touchstart",function(e){tTouch=e.touches[0]},{passive:true});
-$("tetrisCanvas").addEventListener("touchmove",function(e){
-  if(!tTouch)return;e.preventDefault();
-  var t=e.touches[0],dx=t.clientX-tTouch.clientX,dy=t.clientY-tTouch.clientY;
-  if(Math.abs(dx)>28){moveTetris(dx>0?1:-1);tTouch=t}
-  else if(dy>28){softDrop();tTouch=t}
-},{passive:false});
-
-/* ---------- keyboard ---------- */
-document.addEventListener("keydown",function(e){
-  var k=e.key;
-  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].indexOf(k)>=0)e.preventDefault();
-  if(activeTab==="snake"){
-    if(k==="ArrowUp"||k==="w"||k==="W")setSnakeDir(0,-1);
-    else if(k==="ArrowDown"||k==="s"||k==="S")setSnakeDir(0,1);
-    else if(k==="ArrowLeft"||k==="a"||k==="A")setSnakeDir(-1,0);
-    else if(k==="ArrowRight"||k==="d"||k==="D")setSnakeDir(1,0);
-    else if(k===" "){snake.running?pauseSnake(false):startSnake()}
-  }else{
-    if(k==="ArrowLeft")moveTetris(-1);
-    else if(k==="ArrowRight")moveTetris(1);
-    else if(k==="ArrowUp")rotateTetris();
-    else if(k==="ArrowDown")softDrop();
-    else if(k===" ")hardDrop();
-    else if(k==="p"||k==="P")pauseTetris(false);
+function drawSnake(s,viewR){
+  var r=radiusOf(s);
+  var size=r*1.95;
+  var spacing=Math.max(40,size*1.42);
+  var stepPts=Math.max(4,Math.floor(spacing/4));
+  var trot=performance.now()/130;
+  // flock: a line of little sheep following the leader, tail first
+  var units=[];
+  for(var i=0;i<s.trail.length;i+=stepPts){
+    var p=s.trail[i];
+    var q=s.trail[Math.max(0,i-3)];
+    var ang=(i===0)?s.angle:Math.atan2(q.y-p.y,q.x-p.x);
+    units.push({x:p.x,y:p.y,ang:ang,idx:i});
+  }
+  for(var u=units.length-1;u>=0;u--){
+    var un=units[u];
+    if(Math.abs(un.x-cam.x)>viewR||Math.abs(un.y-cam.y)>viewR)continue;
+    var taper=1-(un.idx/s.trail.length)*0.3;
+    drawSheepUnit(un.x,un.y,un.ang,size*taper,s.color,u===0,trot+u*1.3);
+  }
+  // name pill above leader
+  var fs=Math.max(12,r*0.8);
+  ctx.font="700 "+fs+"px sans-serif";
+  ctx.textAlign="center";
+  var tw=ctx.measureText(s.name).width;
+  ctx.fillStyle="rgba(255,255,255,.88)";
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(s.x-tw/2-8,s.y-size*2.1-fs-10,tw+16,fs+10,(fs+10)/2);
+  else ctx.rect(s.x-tw/2-8,s.y-size*2.1-fs-10,tw+16,fs+10);
+  ctx.fill();
+  ctx.fillStyle="#a34a5e";
+  ctx.fillText(s.name,s.x,s.y-size*2.1-4);
+}
+function drawMinimap(){
+  var mm=$("minimap"),mctx=mm.getContext("2d"),size=mm.width;
+  mctx.clearRect(0,0,size,size);
+  mctx.strokeStyle="rgba(232,140,160,.6)";
+  mctx.beginPath();mctx.arc(size/2,size/2,size/2-3,0,Math.PI*2);mctx.stroke();
+  function dot(s,color,rad){
+    var x=size/2+s.x/WORLD_R*(size/2-4),y=size/2+s.y/WORLD_R*(size/2-4);
+    mctx.fillStyle=color;mctx.beginPath();mctx.arc(x,y,rad,0,Math.PI*2);mctx.fill();
+  }
+  bots.forEach(function(b){if(b.alive)dot(b,"rgba(200,120,140,.7)",2)});
+  if(player&&player.alive)dot(player,"#ff5c7a",3.5);
+}
+var hudTimer=0;
+function updateHUD(){
+  var now=performance.now();
+  if(now-hudTimer<200)return;
+  hudTimer=now;
+  var ranked=allSnakes().slice().sort(function(a,b){return b.score-a.score});
+  var myRank=ranked.indexOf(player)+1;
+  var html='<div class="best">最高纪录<b>'+Math.max(best,lengthOf(player))+'</b></div><table>';
+  ranked.slice(0,5).forEach(function(s,i){
+    html+='<tr'+(s.isPlayer?' class="me"':'')+'><td>'+(i===0?"👑":i+1)+'</td><td>'+s.name+'</td><td class="score">'+lengthOf(s)+'</td></tr>';
+  });
+  if(myRank>5)html+='<tr class="me"><td>'+myRank+'</td><td>我</td><td class="score">'+lengthOf(player)+'</td></tr>';
+  html+='</table>';
+  $("board").innerHTML=html;
+  $("stats").innerHTML='长度：'+lengthOf(player)+'&nbsp;&nbsp;击杀：'+kills+
+    '<div class="sub">排名 '+myRank+' / '+ranked.length+'</div>';
+}
+var joy=$("joystick"),knob=$("knob"),joyActive=false,joyId=null;
+function joyMove(e){
+  var rect=joy.getBoundingClientRect();
+  var cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+  var dx=e.clientX-cx,dy=e.clientY-cy;
+  var dist=Math.hypot(dx,dy),max=rect.width/2-10;
+  if(dist>max){dx=dx/dist*max;dy=dy/dist*max}
+  knob.style.transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))";
+  if(dist>10&&player)player.target=Math.atan2(dy,dx);
+}
+joy.addEventListener("pointerdown",function(e){
+  joyActive=true;joyId=e.pointerId;joy.setPointerCapture(e.pointerId);joyMove(e);e.preventDefault();
+});
+joy.addEventListener("pointermove",function(e){if(joyActive&&e.pointerId===joyId)joyMove(e)});
+function joyEnd(e){
+  if(e.pointerId!==joyId)return;
+  joyActive=false;joyId=null;
+  knob.style.transform="translate(-50%,-50%)";
+}
+joy.addEventListener("pointerup",joyEnd);
+joy.addEventListener("pointercancel",joyEnd);
+var boostBtn=$("boost");
+function setBoost(on){
+  if(player)player.boost=on;
+  boostBtn.classList.toggle("active",on);
+}
+boostBtn.addEventListener("pointerdown",function(e){setBoost(true);e.preventDefault()});
+["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+  boostBtn.addEventListener(ev,function(){setBoost(false)});
+});
+canvas.addEventListener("pointermove",function(e){
+  if(e.pointerType==="mouse"&&player&&running&&!joyActive){
+    player.target=Math.atan2(e.clientY-H/2,e.clientX-W/2);
   }
 });
-
-/* ---------- init / demo / self-test ---------- */
-resetSnake();
-tetris.board=emptyBoard();tetris.next=randomType();tetris.piece=makePiece(randomType());
-updateTetrisStats();drawTetris();drawNext();
-
-var params=new URLSearchParams(location.search);
-if(params.get("demo")==="snake"){
-  snake.body=[{x:12,y:10},{x:11,y:10},{x:10,y:10},{x:10,y:11},{x:10,y:12},{x:9,y:12},{x:8,y:12},{x:8,y:13}];
-  snake.dir={x:1,y:0};snake.food={x:16,y:8};snake.score=50;snake.eaten=5;
-  if(snake.best<50)snake.best=120;
-  updateSnakeStats();drawSnake();
-  $("snakeOverlay").classList.add("hidden");
+canvas.addEventListener("pointerdown",function(e){
+  if(e.pointerType==="mouse")setBoost(true);
+});
+window.addEventListener("pointerup",function(){setBoost(false)});
+document.addEventListener("keydown",function(e){
+  if(e.key===" "){setBoost(true);e.preventDefault()}
+  var dirs={ArrowUp:-Math.PI/2,ArrowDown:Math.PI/2,ArrowLeft:Math.PI,ArrowRight:0,w:-Math.PI/2,s:Math.PI/2,a:Math.PI,d:0};
+  if(player&&dirs[e.key]!==undefined)player.target=dirs[e.key];
+});
+document.addEventListener("keyup",function(e){if(e.key===" ")setBoost(false)});
+function startGame(){
+  resetGame();
+  running=true;paused=false;over=false;
+  $("overlay").classList.add("hidden");
+  $("pauseBtn").textContent="❚❚";
+  $("startBtn").onclick=startGame;
 }
-if(params.get("demo")==="tetris"){
-  switchTab("tetris");
-  tetris.board=emptyBoard();
-  var demoRows=[
-    [null,null,null,null,null,null,null,null,null,null],
-    ["J","J",null,null,null,null,null,"L","L",null],
-    ["J","S","S",null,null,"T",null,"L","Z","Z"],
-    ["O","O","S","S",null,"T","T",null,"Z",null],
-    ["O","O",null,"I","I","I",null,"L","L","L"]
-  ];
-  for(var r=0;r<demoRows.length;r++)tetris.board[ROWS-demoRows.length+r]=demoRows[r].slice();
-  tetris.piece={type:"T",matrix:SHAPES.T.map(function(row){return row.slice()}),x:4,y:6};
-  tetris.next="I";tetris.score=1300;tetris.lines=7;tetris.level=1;
-  if(tetris.best<1300)tetris.best=2600;
-  updateTetrisStats();drawTetris();drawNext();
-  $("tetrisOverlay").classList.add("hidden");
+$("startBtn").addEventListener("click",startGame);
+$("pauseBtn").addEventListener("click",function(){
+  if(!running)return;
+  paused=!paused;
+  $("pauseBtn").textContent=paused?"▶":"❚❚";
+  if(paused){
+    $("ovTitle").textContent="暂停了";
+    $("ovText").textContent="歇口气，点继续接着玩。";
+    $("startBtn").textContent="继续";
+    $("overlay").classList.remove("hidden");
+    $("startBtn").onclick=function(){
+      paused=false;$("pauseBtn").textContent="❚❚";
+      $("overlay").classList.add("hidden");
+      $("startBtn").onclick=startGame;
+    };
+  }
+});
+if(best>0)$("ovBest").textContent="最高纪录 "+best;
+resetGame();
+var last=performance.now();
+function loop(now){
+  var dt=Math.min(0.05,(now-last)/1000);last=now;
+  step(dt);draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+var params=new URLSearchParams(location.search);
+if(params.get("demo")==="1"){
+  window.__demoMode=true;
+  startGame();
+  player.score=180;
+  bots[0].x=player.x+560;bots[0].y=player.y-260;bots[0].score=420;
+  bots[1].x=player.x-520;bots[1].y=player.y+320;bots[1].score=300;
+  bots[2].x=player.x+240;bots[2].y=player.y+520;bots[2].score=240;
+  for(var i=0;i<80;i++)spawnFood(player.x+rand(-520,520),player.y+rand(-380,380));
+  player.target=-0.4;
 }
 if(params.get("test")==="1"){
   var results=[];
   function assert(name,cond){results.push((cond?"PASS":"FAIL")+": "+name)}
-  // snake: food never on body
-  var okFood=true;
-  for(var i=0;i<200;i++){var f=randomFood(snake.body);if(snake.body.some(function(s){return s.x===f.x&&s.y===f.y}))okFood=false}
-  assert("snake food not on body",okFood);
-  // snake: reverse direction rejected
-  resetSnake();snake.dir={x:1,y:0};snake.queue=[];setSnakeDir(-1,0);
-  assert("snake reverse rejected",snake.queue.length===0);
-  // snake: step moves and grows on food
-  resetSnake();snake.food={x:10,y:10};var lenBefore=snake.body.length;
-  snakeStep();
-  assert("snake grows on food",snake.body.length===lenBefore+1&&snake.score===10);
-  // snake: wall collision ends game
-  resetSnake();snake.body=[{x:19,y:5},{x:18,y:5},{x:17,y:5}];snake.dir={x:1,y:0};snake.food={x:0,y:0};
-  var alive=snakeStep();
-  assert("snake wall collision",alive===false&&snake.over===true);
-  // tetris: rotation
-  var rot=rotateMatrix(SHAPES.T);
-  assert("tetris T rotate size",rot.length===3&&rot[0].length===2);
-  var rot4=SHAPES.L;for(var k=0;k<4;k++)rot4=rotateMatrix(rot4);
-  assert("tetris rotate 4x back",JSON.stringify(rot4)===JSON.stringify(SHAPES.L));
-  // tetris: collision floor and wall
-  var b=emptyBoard();
-  assert("tetris floor collision",collides(b,SHAPES.O,0,ROWS-1)===true);
-  assert("tetris wall collision",collides(b,SHAPES.I,-1,0)===true);
-  assert("tetris free space ok",collides(b,SHAPES.T,4,0)===false);
-  // tetris: line clear
-  var b2=emptyBoard();
-  b2[ROWS-1]=new Array(COLS).fill("I");
-  b2[ROWS-2]=new Array(COLS).fill("O");
-  b2[ROWS-3][0]="T";
-  var cleared=clearLines(b2);
-  assert("tetris clear 2 lines",cleared===2&&b2[ROWS-1][0]==="T"&&b2[0].every(function(c){return !c}));
-  assert("tetris score table",LINE_SCORE[4]===800&&LINE_SCORE[1]===100);
-  // tetris: all 7 shapes have 4 cells
-  var allFour=TYPES.every(function(t){
-    return SHAPES[t].flat().filter(Boolean).length===4;
-  });
-  assert("tetris 7 shapes x 4 cells",TYPES.length===7&&allFour);
+  assert("angle diff wraps",Math.abs(angleDiff(3.0,-3.0))<0.3);
+  assert("turn toward limited",Math.abs(turnToward(0,Math.PI,0.1)-0.1)<1e-9);
+  resetGame();
+  assert("bots and food spawned",bots.length===12&&foods.length>=500);
+  var before=player.score;
+  foods=[{x:player.x,y:player.y,v:3,color:"#fff",r:5,pulse:0}];
+  eatFood(player);
+  assert("eat food grows",player.score===before+3);
+  var other=makeSnake("test","#fff",player.x+200,player.y,100,false);
+  player.x=other.trail[40].x;player.y=other.trail[40].y;
+  assert("head hits body",hitsBody(player,other)===true);
+  player.x=other.x+2000;player.y=other.y+2000;
+  assert("far snake no hit",hitsBody(player,other)===false);
+  assert("radius grows with score",radiusOf({score:900})>radiusOf({score:10}));
   var allPass=results.every(function(r){return r.indexOf("PASS")===0});
   $("test-result").textContent=(allPass?"ALL_TESTS_PASS":"TESTS_FAILED")+" | "+results.join(" | ");
   document.title=allPass?"ALL_TESTS_PASS":"TESTS_FAILED";
-  resetSnake();
+  resetGame();
 }
-window.__games={snake:snake,tetris:tetris,switchTab:switchTab};
+window.__snakeGame={get player(){return player},start:startGame};
 })();
 </script>
 </body>
